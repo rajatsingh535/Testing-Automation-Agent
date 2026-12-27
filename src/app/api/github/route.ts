@@ -1,76 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GithubRepo } from "@/lib/types";
-
-function extractRepoName(repoUrl: string): string {
-  const match = repoUrl.match(/github\.com\/([^/]+\/[^/]+)/);
-  return match ? match[1] : repoUrl;
-}
-
-function generateTestFiles(repoName: string): string[] {
-  const baseName = repoName.split("/")[1] ?? "project";
-  return [
-    `tests/${baseName}.test.ts`,
-    `tests/e2e/${baseName}-flow.spec.ts`,
-    `src/__tests__/components.test.tsx`,
-    `src/__tests__/api.test.ts`,
-    `src/__tests__/utils.test.ts`,
-    `cypress/e2e/homepage.cy.ts`,
-    `cypress/e2e/auth.cy.ts`,
-    `jest.config.ts`,
-    `playwright.config.ts`,
-  ];
-}
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { repoUrl } = body as { repoUrl: string };
-
-    if (!repoUrl) {
-      return NextResponse.json({ error: "repoUrl is required" }, { status: 400 });
-    }
-
-    const repoName = extractRepoName(repoUrl);
-    const testFiles = generateTestFiles(repoName);
-
-    const repo: GithubRepo = {
-      id: `repo-${Date.now()}`,
-      name: repoName.split("/")[1] ?? "unknown",
-      fullName: repoName,
-      url: repoUrl,
-      testFiles,
-      lastAnalyzed: new Date().toISOString(),
-      testCount: testFiles.length,
-    };
-
-    return NextResponse.json({ repo, testFiles });
+    const { repoUrl } = await req.json() as { repoUrl?: string };
+    if (!repoUrl) return NextResponse.json({ error: "GitHub repository URL is required." }, { status: 400 });
+    const match = repoUrl.match(/^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/?$/i);
+    if (!match) return NextResponse.json({ error: "Use a repository URL like https://github.com/owner/repo." }, { status: 400 });
+    const [, owner, rawName] = match;
+    const repo = rawName.replace(/\.git$/i, "");
+    const headers: HeadersInit = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "TestAgent" };
+    if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    const response = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`, { headers, signal: AbortSignal.timeout(15000), cache: "no-store" });
+    if (!response.ok) return NextResponse.json({ error: response.status === 404 ? "Repository not found or private. Public repositories work without a token." : `GitHub API returned HTTP ${response.status}.` }, { status: response.status === 404 ? 404 : 502 });
+    const data = await response.json();
+    const files: string[] = (data.tree ?? []).filter((item: { type: string; path: string }) => item.type === "blob" && /(^|\/)(tests?|__tests__|e2e|cypress|playwright)(\/|\.|$)|\.(test|spec)\.[cm]?[jt]sx?$/i.test(item.path)).map((item: { path: string }) => item.path).slice(0, 100);
+    const sourceFiles = (data.tree ?? []).filter((item: { type: string; path: string }) => item.type === "blob" && /\.(tsx?|jsx?)$/.test(item.path) && !/(node_modules|\.next|dist)\//.test(item.path)).length;
+    return NextResponse.json({ repo: { owner, name: repo, fullName: `${owner}/${repo}`, url: `https://github.com/${owner}/${repo}`, defaultBranch: data.sha, sourceFiles, testFiles: files, testCount: files.length, analyzedAt: new Date().toISOString() } });
   } catch {
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    return NextResponse.json({ error: "Could not analyze this repository. Check the URL and try again." }, { status: 502 });
   }
-}
-
-export async function GET() {
-  // Return a list of sample connected repos
-  const repos: GithubRepo[] = [
-    {
-      id: "repo-1",
-      name: "my-app",
-      fullName: "RAJATSINGH31/my-app",
-      url: "https://github.com/RAJATSINGH31/my-app",
-      testFiles: ["tests/app.test.ts", "src/__tests__/index.test.ts"],
-      lastAnalyzed: new Date(Date.now() - 3600000).toISOString(),
-      testCount: 2,
-    },
-    {
-      id: "repo-2",
-      name: "api-service",
-      fullName: "RAJATSINGH31/api-service",
-      url: "https://github.com/RAJATSINGH31/api-service",
-      testFiles: ["tests/api.test.ts", "tests/auth.test.ts", "tests/db.test.ts"],
-      lastAnalyzed: new Date(Date.now() - 7200000).toISOString(),
-      testCount: 3,
-    },
-  ];
-
-  return NextResponse.json({ repos });
 }
