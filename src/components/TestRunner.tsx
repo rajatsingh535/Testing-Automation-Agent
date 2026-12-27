@@ -17,6 +17,7 @@ interface RunTestResponse {
     timestamp: string;
   };
 }
+interface BrowserResult { sessionId: string; title: string; status: number | null; textPreview: string; result: string }
 
 export default function TestRunner() {
   const [url, setUrl] = useState("https://example.com");
@@ -24,6 +25,7 @@ export default function TestRunner() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [output, setOutput] = useState<RunTestResponse | null>(null);
+  const [browserResult, setBrowserResult] = useState<BrowserResult | null>(null);
 
   async function handleRunTest(e: React.FormEvent) {
     e.preventDefault();
@@ -49,6 +51,17 @@ export default function TestRunner() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function runBrowserbase() {
+    setLoading(true); setError(null); setBrowserResult(null);
+    try {
+      const res = await fetch("/api/browserbase", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Browserbase run failed.");
+      setBrowserResult(data);
+    } catch (e) { setError(e instanceof Error ? e.message : "Browserbase run failed."); }
+    finally { setLoading(false); }
   }
 
   return (
@@ -86,6 +99,7 @@ export default function TestRunner() {
             "Run Test"
           )}
         </button>
+        <button type="button" onClick={runBrowserbase} disabled={loading} className="rounded-xl border border-purple-400/40 px-5 py-2.5 text-sm text-purple-200 hover:bg-purple-500/10 disabled:opacity-50">Run in Browserbase</button>
       </form>
 
       {error && (
@@ -93,6 +107,12 @@ export default function TestRunner() {
           {error}
         </div>
       )}
+
+      {browserResult && <div className="mt-5 rounded-xl border border-white/10 bg-slate-950 p-4 text-sm">
+        <div className="flex justify-between gap-3"><strong>{browserResult.title || "Browser run finished"}</strong><span className={browserResult.result === "passed" ? "text-emerald-300" : "text-red-300"}>{browserResult.status ?? "No response"} · {browserResult.result}</span></div>
+        <p className="mt-2 text-xs text-slate-400">Browserbase session {browserResult.sessionId}</p>
+        <p className="mt-3 max-h-32 overflow-auto whitespace-pre-wrap text-xs text-slate-300">{browserResult.textPreview}</p>
+      </div>}
 
       {output && (
         <div className="mt-6 border-t border-white/10 pt-5">

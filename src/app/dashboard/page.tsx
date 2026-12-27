@@ -3,6 +3,7 @@ import { TestRun } from "@/lib/types";
 import Sidebar from "@/components/Sidebar";
 import TestCard from "@/components/TestCard";
 import TestRunner from "@/components/TestRunner";
+import RepoAnalyzer from "@/components/RepoAnalyzer";
 import Link from "next/link";
 
 function StatusBadge({ status }: { status: TestRun["status"] }) {
@@ -52,6 +53,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Interactive Test Runner */}
+        <RepoAnalyzer />
         <TestRunner />
 
         {/* Recent Test Runs Table */}
