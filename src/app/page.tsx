@@ -60,10 +60,11 @@ export default function Home() {
       </nav>
 
       {/* Hero */}
-      <section className="flex flex-col items-center justify-center text-center px-8 py-24">
+      <section className="relative flex flex-col items-center justify-center text-center px-8 py-24 md:py-32 overflow-hidden">
         <div className="inline-flex items-center gap-2 bg-purple-500/20 border border-purple-500/30 rounded-full px-4 py-1.5 text-sm text-purple-300 mb-6">
           <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
-          Powered by AI + Browserbase
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          AI-powered testing · Browserbase integration
         </div>
         <h1 className="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
           AI Testing{" "}
@@ -72,22 +73,46 @@ export default function Home() {
           </span>
         </h1>
         <p className="text-xl text-slate-300 max-w-2xl mb-10">
-          The world&apos;s most advanced AI-powered testing platform. Automate browser tests, generate
-          test suites, and integrate with GitHub — all in one place.
+          Generate test cases from your app, run browser checks, and inspect clear results from one workspace.
         </p>
         <div className="flex gap-4 flex-wrap justify-center">
           <Link
             href="/dashboard"
             className="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-8 py-3 rounded-xl transition-all shadow-lg shadow-purple-900/50 hover:shadow-purple-800/50"
           >
-            Start Testing →
+            Open Dashboard →
           </Link>
           <a
             href="#features"
             className="border border-white/20 hover:border-white/40 text-white px-8 py-3 rounded-xl transition-colors"
           >
-            Learn More
+            Explore features
           </a>
+        </div>
+      </section>
+
+      <section className="px-6 pb-20">
+        <div className="max-w-5xl mx-auto rounded-2xl border border-white/10 bg-slate-950/80 shadow-2xl shadow-purple-950/40 overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3 text-xs text-slate-400">
+            <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" /><span className="h-2.5 w-2.5 rounded-full bg-yellow-400/80" /><span className="h-2.5 w-2.5 rounded-full bg-green-400/80" />
+            <span className="ml-3">TestAgent / workspace</span>
+          </div>
+          <div className="grid md:grid-cols-[1.1fr_1fr] gap-8 p-6 md:p-10 text-left">
+            <div>
+              <p className="text-xs uppercase tracking-[.2em] text-purple-300 mb-3">Testing workspace</p>
+              <h2 className="text-2xl font-bold mb-3">Ship with confidence.</h2>
+              <p className="text-sm leading-6 text-slate-400">Start a test run, connect a repository, and review each result with useful context.</p>
+              <Link href="/dashboard" className="inline-flex mt-6 rounded-lg bg-purple-600 px-5 py-3 text-sm font-semibold hover:bg-purple-500">Go to dashboard <span aria-hidden="true" className="ml-2">→</span></Link>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-slate-900 p-5">
+              <div className="flex justify-between items-center mb-5"><span className="text-sm font-semibold">Latest run</span><span className="text-xs rounded-full bg-emerald-400/10 text-emerald-300 px-3 py-1">Ready</span></div>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between border-b border-white/5 pb-3"><span className="text-slate-400">Browser flow</span><span className="text-emerald-300">Passed</span></div>
+                <div className="flex justify-between border-b border-white/5 pb-3"><span className="text-slate-400">API checks</span><span className="text-emerald-300">Passed</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Accessibility</span><span className="text-amber-300">Review</span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
