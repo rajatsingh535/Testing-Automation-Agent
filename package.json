@@ -15,6 +15,7 @@
     "test-setup": "node test-setup.js"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.109.0",
     "axios": "^1.7.2",
     "bcryptjs": "^2.4.3",
     "cheerio": "^1.0.0-rc.12",
@@ -22,6 +23,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-rate-limit": "^7.2.0",
+    "geist": "^1.10.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^1.97.0",
@@ -32,7 +34,8 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "socket.io": "^4.7.5",
-    "socket.io-client": "^4.7.5"
+    "socket.io-client": "^4.7.5",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.44.0",

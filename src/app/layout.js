@@ -1,8 +1,10 @@
-import { Inter } from 'next/font/google';
+import { GeistMono } from 'geist/font/mono';
+import { GeistSans } from 'geist/font/sans';
+import Script from 'next/script';
 import { AuthProvider } from '@/hooks/useAuth';
+import { THEME_BOOT_SCRIPT } from '@/lib/theme';
+import { QueryProvider } from './providers';
 import './globals.css';
-
-const inter = Inter({ subsets: ['latin'] });
 
 export const metadata = {
   title: { default: 'Testing Automation Agent', template: '%s · Testing Automation Agent' },
@@ -12,18 +14,27 @@ export const metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b0e14' },
+    { media: '(prefers-color-scheme: light)', color: '#f9fafb' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
   ],
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.className}>
-      <body className="min-h-screen bg-gray-50 antialiased">
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen antialiased">
+        <Script id="testagent-theme" strategy="beforeInteractive">
+          {THEME_BOOT_SCRIPT}
+        </Script>
+        <QueryProvider>
+          <AuthProvider>
+            {children}
+          </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

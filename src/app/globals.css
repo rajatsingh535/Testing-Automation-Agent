@@ -2,14 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Design tokens inspired by RepoAtlas */
+:root {
+  --ta-canvas: #f9fafb;
+  --ta-surface: #ffffff;
+  --ta-line: #e5e7eb;
+  --ta-line-strong: #d1d5db;
+  --ta-fg: #111827;
+  --ta-fg-muted: #6b7280;
+  --ta-fg-faint: #9ca3af;
+  --ta-accent: #2563eb;
+  --ta-accent-fg: #ffffff;
+  --ta-focus: #3b82f6;
+  --ta-success: #10b981;
+  --ta-danger: #ef4444;
+  --ta-warning: #f59e0b;
+}
+
+[data-theme="dark"] {
+  --ta-canvas: #0f172a;
+  --ta-surface: #1e293b;
+  --ta-line: #334155;
+  --ta-line-strong: #475569;
+  --ta-fg: #f1f5f9;
+  --ta-fg-muted: #cbd5e1;
+  --ta-fg-faint: #94a3b8;
+  --ta-accent: #3b82f6;
+  --ta-accent-fg: #ffffff;
+  --ta-focus: #60a5fa;
+  --ta-success: #34d399;
+  --ta-danger: #f87171;
+  --ta-warning: #fbbf24;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ta-canvas: #0f172a;
+    --ta-surface: #1e293b;
+    --ta-line: #334155;
+    --ta-line-strong: #475569;
+    --ta-fg: #f1f5f9;
+    --ta-fg-muted: #cbd5e1;
+    --ta-fg-faint: #94a3b8;
+    --ta-accent: #3b82f6;
+    --ta-accent-fg: #ffffff;
+    --ta-focus: #60a5fa;
+    --ta-success: #34d399;
+    --ta-danger: #f87171;
+    --ta-warning: #fbbf24;
+  }
+}
+
 @layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
   body {
     @apply bg-gray-50 text-gray-900;
+    background: var(--ta-canvas);
+    color: var(--ta-fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   * {
     @apply scroll-smooth;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--ta-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgba(59, 130, 246, 0.25);
+  }
+}
+
+[data-theme="dark"] body {
+  @apply bg-slate-900 text-slate-100;
 }
 
 @layer components {
