@@ -1,8 +1,14 @@
 # Testing Automation Agent
 
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-blue)](https://github.com/rajatsingh535/Testing-Automation-Agent)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Phase](https://img.shields.io/badge/Phase-1%20Complete-success)](PHASE1_COMPLETE.md)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 An AI-powered testing automation platform that takes a web app URL or code repository, plans tests, writes them, runs them, fixes broken tests, and reports bugs.
 
-**Status:** ✅ Phase 1 Complete - Auth, Projects & Demo App Ready
+**Status:** ✅ Phase 1 Complete - Auth, Projects & Demo App Ready  
+**Repository:** https://github.com/rajatsingh535/Testing-Automation-Agent
 
 ## Tech Stack
 
