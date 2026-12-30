@@ -24,6 +24,7 @@
     "express-rate-limit": "^7.2.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^1.97.0",
     "mongodb-memory-server": "^12.1.0",
     "mongoose": "^8.4.0",
     "next": "^14.2.3",

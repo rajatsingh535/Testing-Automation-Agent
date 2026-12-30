@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
-import Navbar from '@/components/Navbar';
+import Navbar from '@/components/ui/Navbar';
 import LoadingSpinner from '@/components/LoadingSpinner';
 
 function ProjectsContent() {
