@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Todo App (With Bugs)</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    .header p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+    .content {
+      padding: 30px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+      width: 100%;
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .secondary-btn {
+      background: #6c757d;
+      margin-top: 10px;
+    }
+    .message {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .error {
+      background: #fee;
+      color: #c33;
+      border: 1px solid #fcc;
+    }
+    .success {
+      background: #efe;
+      color: #3c3;
+      border: 1px solid #cfc;
+    }
+    .hidden {
+      display: none;
+    }
+    .todo-item {
+      background: #f8f9fa;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 2px solid #e0e0e0;
+    }
+    .todo-item h3 {
+      color: #333;
+      margin-bottom: 4px;
+    }
+    .todo-item p {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .todo-item .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .todo-item button {
+      width: auto;
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+    .todo-item.completed {
+      opacity: 0.6;
+    }
+    .todo-item.completed h3 {
+      text-decoration: line-through;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🐛 Demo Todo App</h1>
+      <p>A buggy app for testing automation</p>
+    </div>
+
+    <div class="content">
+      <!-- Login Form -->
+      <div id="loginForm">
+        <h2 style="margin-bottom: 20px;">Login</h2>
+        <div id="loginMessage"></div>
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" value="admin" data-testid="login-username">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" value="admin123" data-testid="login-password">
+        </div>
+        <button onclick="login()" data-testid="login-button">Login</button>
+        <button class="secondary-btn" onclick="showRegister()">Create Account</button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="hidden">
+        <h2 style="margin-bottom: 20px;">Register</h2>
+        <div id="registerMessage"></div>
+        <div class="form-group">
+          <label for="regUsername">Username</label>
+          <input type="text" id="regUsername" data-testid="register-username">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" data-testid="register-email">
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" data-testid="register-password">
+        </div>
+        <button onclick="register()" data-testid="register-button">Register</button>
+        <button class="secondary-btn" onclick="showLogin()">Back to Login</button>
+      </div>
+
+      <!-- Todo App -->
+      <div id="todoApp" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2>Your Todos</h2>
+          <button class="secondary-btn" onclick="logout()" style="width: auto;">Logout</button>
+        </div>
+        <div id="todoMessage"></div>
+        
+        <div class="form-group">
+          <label for="todoTitle">New Todo</label>
+          <input type="text" id="todoTitle" placeholder="Enter todo title" data-testid="todo-title">
+        </div>
+        <div class="form-group">
+          <label for="todoDesc">Description</label>
+          <textarea id="todoDesc" rows="3" placeholder="Enter description (optional)" data-testid="todo-description"></textarea>
+        </div>
+        <button onclick="createTodo()" data-testid="create-todo-button">Add Todo</button>
+
+        <h3 style="margin: 30px 0 15px;">My Todos</h3>
+        <div id="todoList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+
+    function showMessage(elementId, message, isError = false) {
+      const el = document.getElementById(elementId);
+      el.innerHTML = `<div class="message ${isError ? 'error' : 'success'}">${message}</div>`;
+    }
+
+    function showLogin() {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('todoApp').classList.add('hidden');
+    }
+
+    function showRegister() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.remove('hidden');
+      document.getElementById('todoApp').classList.add('hidden');
+    }
+
+    function showTodoApp() {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+      document.getElementById('todoApp').classList.remove('hidden');
+      loadTodos();
+    }
+
+    async function login() {
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          currentUser = data;
+          showTodoApp();
+        } else {
+          showMessage('loginMessage', data.error, true);
+        }
+      } catch (error) {
+        showMessage('loginMessage', 'Network error', true);
+      }
+    }
+
+    async function register() {
+      const username = document.getElementById('regUsername').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          showMessage('registerMessage', 'Account created! Redirecting...');
+          setTimeout(() => {
+            document.getElementById('loginUsername').value = username;
+            showLogin();
+          }, 1500);
+        } else {
+          showMessage('registerMessage', data.error, true);
+        }
+      } catch (error) {
+        showMessage('registerMessage', 'Network error', true);
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      showLogin();
+    }
+
+    async function loadTodos() {
+      if (!currentUser) return;
+
+      try {
+        const res = await fetch(`/api/todos?userId=${currentUser.userId}`);
+        const todos = await res.json();
+
+        const listEl = document.getElementById('todoList');
+        
+        if (todos.length === 0) {
+          listEl.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No todos yet. Create one above!</p>';
+          return;
+        }
+
+        listEl.innerHTML = todos.map(todo => `
+          <div class="todo-item ${todo.completed ? 'completed' : ''}" data-testid="todo-item-${todo.id}">
+            <h3>${todo.title}</h3>
+            <p>${todo.description || 'No description'}</p>
+            <div class="actions">
+              <button onclick="toggleTodo(${todo.id}, ${!todo.completed})" data-testid="toggle-${todo.id}">
+                ${todo.completed ? 'Undo' : 'Complete'}
+              </button>
+              <button onclick="deleteTodo(${todo.id})" data-testid="delete-${todo.id}">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) {
+        showMessage('todoMessage', 'Failed to load todos', true);
+      }
+    }
+
+    async function createTodo() {
+      const title = document.getElementById('todoTitle').value.trim();
+      const description = document.getElementById('todoDesc').value.trim();
+
+      if (!title) {
+        showMessage('todoMessage', 'Please enter a title', true);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/todos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: currentUser.userId,
+            title,
+            description
+          })
+        });
+
+        if (res.ok) {
+          document.getElementById('todoTitle').value = '';
+          document.getElementById('todoDesc').value = '';
+          showMessage('todoMessage', 'Todo created!');
+          setTimeout(() => {
+            document.getElementById('todoMessage').innerHTML = '';
+          }, 2000);
+          loadTodos();
+        } else {
+          const data = await res.json();
+          showMessage('todoMessage', data.error, true);
+        }
+      } catch (error) {
+        showMessage('todoMessage', 'Network error', true);
+      }
+    }
+
+    async function toggleTodo(id, completed) {
+      try {
+        const res = await fetch(`/api/todos/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: currentUser.userId,
+            completed
+          })
+        });
+
+        if (res.ok) {
+          loadTodos();
+        }
+      } catch (error) {
+        showMessage('todoMessage', 'Failed to update todo', true);
+      }
+    }
+
+    async function deleteTodo(id) {
+      try {
+        const res = await fetch(`/api/todos/${id}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: currentUser.userId })
+        });
+
+        if (res.ok) {
+          loadTodos();
+        }
+      } catch (error) {
+        showMessage('todoMessage', 'Failed to delete todo', true);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,46 +1,81 @@
-# AI Testing Automation Agent
+# Testing Automation Agent
 
-An AI-powered testing automation platform built with Next.js (App Router), TypeScript, Tailwind CSS, Browserbase browser automation, and GitHub integration.
+An AI-powered testing automation platform that takes a web app URL or code repository, plans tests, writes them, runs them, fixes broken tests, and reports bugs.
 
-## Features
-
-- **Browser Automation**: Automated UI and E2E test execution powered by Browserbase.
-- **AI Test Generation**: Automatically analyze applications and generate comprehensive test steps.
-- **GitHub Integration**: Connect GitHub repositories to discover test files and trigger automated runs.
-- **Real-time Reports**: Interactive dashboard with pass/fail metrics, step-by-step execution logs, and run history.
+**Status:** ✅ Phase 1 Complete - Auth, Projects & Demo App Ready
 
 ## Tech Stack
 
-- **Framework**: Next.js (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Integrations**: OpenAI SDK, Browserbase, GitHub API (simulated in local mode)
+- **Frontend**: Next.js (App Router), React, Tailwind CSS
+- **Backend**: Node.js, Express REST API
+- **Database**: MongoDB with Mongoose
+- **Testing**: Playwright (UI), Jest (unit), Supertest (API)
+- **AI**: LLM API with tool calling
+- **Live Updates**: Socket.IO
 
-## Getting Started
+## Features
+
+### Phase 1 (Current)
+- ✅ Authentication (signup/login with JWT)
+- ✅ Project management (create, view, delete)
+- ✅ Support for web apps, repositories, and APIs
+
+### Upcoming Phases
+- Phase 2: Web crawler and test planning
+- Phase 3: Test generation and execution
+- Phase 4: Reports, failure analysis, and self-healing
+- Phase 5: CI/CD integration and polish
+
+## Setup
 
 ### Prerequisites
 
-- Node.js 18+
-- npm
+- Node.js 18+ 
+- MongoDB (local or cloud)
+- LLM API key (OpenAI, Anthropic, or compatible)
 
 ### Installation
 
+1. Clone the repository:
 ```bash
-git clone https://github.com/RAJATSINGH31/testing-automation-agent.git
+git clone <repo-url>
 cd testing-automation-agent
+```
+
+2. Install dependencies:
+```bash
 npm install
 ```
 
-### Development
+3. Set up environment variables:
+```bash
+cp .env.example .env
+```
 
+Edit `.env` and configure:
+- `MONGODB_URI`: Your MongoDB connection string
+- `JWT_SECRET`: A secure random string
+- `LLM_PROVIDER`: openai or anthropic
+- `LLM_API_KEY`: Your LLM API key
+- `LLM_MODEL`: Model to use (e.g., gpt-4-turbo-preview, claude-3-opus-20240229)
+
+4. Install Playwright browsers:
+```bash
+npx playwright install
+```
+
+### Running the Application
+
+Development mode (with hot reload):
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+This starts:
+- Next.js frontend on http://localhost:3000
+- Express backend on http://localhost:3001
 
-### Production Build
-
+Production mode:
 ```bash
 npm run build
 npm start
@@ -48,9 +83,53 @@ npm start
 
 ## Project Structure
 
-- `src/app/page.tsx` — Landing page with hero, stats, and features
-- `src/app/dashboard/page.tsx` — Dashboard with stats, interactive test runner, and recent runs
-- `src/app/api/run-test/route.ts` — API endpoint to simulate UI, API, and E2E test runs
-- `src/app/api/github/route.ts` — API endpoint to inspect GitHub repositories for test files
-- `src/components/` — Reusable UI components (`Sidebar`, `TestRunner`, `TestCard`)
-- `src/lib/` — TypeScript interfaces and mock data
+```
+testing-automation-agent/
+├── src/
+│   ├── app/              # Next.js App Router pages
+│   │   ├── login/
+│   │   ├── signup/
+│   │   ├── dashboard/
+│   │   ├── projects/
+│   │   └── globals.css
+│   ├── components/       # React components
+│   ├── hooks/           # Custom React hooks
+│   └── lib/             # API client and utilities
+├── server.js            # Express server and MongoDB models
+├── .env.example         # Environment template
+└── package.json
+```
+
+## API Endpoints
+
+### Auth
+- `POST /api/auth/signup` - Create account
+- `POST /api/auth/login` - Login
+
+### Projects
+- `GET /api/projects` - List projects
+- `GET /api/projects/:id` - Get project
+- `POST /api/projects` - Create project
+- `PUT /api/projects/:id` - Update project
+- `DELETE /api/projects/:id` - Delete project
+
+## Development
+
+Run tests:
+```bash
+npm test
+```
+
+Run API tests:
+```bash
+npm run test:api
+```
+
+Run E2E tests:
+```bash
+npm run test:e2e
+```
+
+## License
+
+MIT
