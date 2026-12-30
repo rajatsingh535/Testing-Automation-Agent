@@ -12,14 +12,24 @@ export function AuthProvider({ children }) {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
-    
-    if (token && userData) {
-      setUser(JSON.parse(userData));
+    // Check if we're in the browser
+    if (typeof window === 'undefined') {
+      setLoading(false);
+      return;
     }
-    
-    setLoading(false);
+
+    try {
+      const token = localStorage.getItem('token');
+      const userData = localStorage.getItem('user');
+      
+      if (token && userData) {
+        setUser(JSON.parse(userData));
+      }
+    } catch (error) {
+      console.error('Error loading auth state:', error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   const login = async (credentials) => {
